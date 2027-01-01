@@ -1,0 +1,29 @@
+#!/usr/bin/env zsh
+
+ports() {
+  emulate -L zsh
+  local output line port pid name
+  local -a rows
+  local -i result
+  if (($#)); then
+    print -ru2 -- 'Usage: ports'
+    return 2
+  fi
+
+  output=$(command lsof -nP -iTCP -sTCP:LISTEN -Fpcn)
+  result=$?
+  ((result <= 1)) || return $result
+  for line in "${(@f)output}"; do
+    case $line in
+    p*) pid=${line#p} name='' ;;
+    c*) name=${line#c} ;;
+    n*)
+      port=${line##*:}
+      [[ $port != <-> ]] || rows+=("$port"$'\t'"$pid"$'\t'"$name")
+      ;;
+    esac
+  done
+
+  print -r -- $'PORT\tPID\tCOMMAND'
+  ((! $#rows)) || print -rl -- "${(@nu)rows}"
+}

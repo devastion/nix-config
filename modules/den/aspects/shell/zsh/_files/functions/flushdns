@@ -1,0 +1,11 @@
+#!/usr/bin/env zsh
+
+flushdns() {
+  emulate -L zsh
+  if ! command dscacheutil -flushcache ||
+    ! sudo killall -HUP mDNSResponder; then
+    print -ru2 -- 'flushdns: could not empty the DNS cache'
+    return 1
+  fi
+  print -r -- 'The DNS cache is empty.'
+}

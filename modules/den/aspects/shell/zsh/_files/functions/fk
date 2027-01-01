@@ -1,0 +1,20 @@
+#!/usr/bin/env zsh
+
+fk() {
+  emulate -L zsh -o extended_glob
+  local selection name=TERM
+  local -a pids
+  if [[ ${1-} == -s && -n ${2-} ]]; then
+    name=${2#SIG}
+    shift 2
+  fi
+  selection=$(
+    command ps -eo pid,user,pcpu,pmem,args |
+      SHELL=/bin/sh command fzf --multi --header-lines=1 --query="$*" \
+        --prompt="SIG$name> " --header='Tab: select  Enter: send the signal' \
+        --preview='printf "%s\n" {}' --preview-window=nohidden,down,3,wrap
+  ) || return
+  pids=(${${(f)selection}##[[:space:]]#})
+  pids=(${pids%%[[:space:]]*})
+  kill -s "$name" -- "${pids[@]}"
+}

@@ -1,0 +1,11 @@
+#!/usr/bin/env zsh
+
+palette() {
+  emulate -L zsh
+  local color
+  local -a colors
+  for color in {000..255}; do
+    colors+=("%F{$color}$color%f")
+  done
+  print -cP -- "${colors[@]}"
+}

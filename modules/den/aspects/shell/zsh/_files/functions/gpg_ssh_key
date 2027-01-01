@@ -1,0 +1,9 @@
+#!/usr/bin/env zsh
+
+gpg_ssh_key() {
+  emulate -L zsh
+  local id=${1-} key
+  [[ -n $id ]] || id=$(_gpg_default_key) || return
+  key=$(command gpg --export-ssh-key "$id") || return
+  print -rn -- "$key" | command pbcopy && print 'Copied the key.'
+}

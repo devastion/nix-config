@@ -1,0 +1,21 @@
+#compdef vpr
+
+if [[ ${words[2]-} == -C ]]; then
+  if ((CURRENT > 3)); then
+    words=(vp -C "${words[3]}" run "${(@)words[4,-1]}")
+    ((++CURRENT))
+  else
+    words[1]=vp
+  fi
+elif [[ ${words[2]-} == -C?* ]]; then
+  if ((CURRENT > 2)); then
+    words=(vp "${words[2]}" run "${(@)words[3,-1]}")
+    ((++CURRENT))
+  else
+    words[1]=vp
+  fi
+else
+  words=(vp run "${(@)words[2,-1]}")
+  ((++CURRENT))
+fi
+_vp "$@"

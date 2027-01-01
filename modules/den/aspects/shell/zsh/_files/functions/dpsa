@@ -1,0 +1,7 @@
+#!/usr/bin/env zsh
+
+dpsa() {
+  emulate -L zsh
+  command docker ps --all --format \
+    'table {{.ID}}\t{{.Image}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}' "$@"
+}

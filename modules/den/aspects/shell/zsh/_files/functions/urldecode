@@ -1,0 +1,10 @@
+#!/usr/bin/env zsh
+
+urldecode() {
+  emulate -L zsh -o extended_glob
+  local text=${1-}
+  local -a match mbegin mend
+  (($#)) || text=$(</dev/stdin)
+  text=${${text//\\/\\\\}//+/ }
+  print -r -- "${(g::)${text//(#b)%([[:xdigit:]](#c2))/\\x$match[1]}}"
+}

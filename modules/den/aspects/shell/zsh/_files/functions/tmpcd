@@ -1,0 +1,12 @@
+#!/usr/bin/env zsh
+
+tmpcd() {
+  emulate -L zsh
+  local folder
+  if (($#)); then
+    print -ru2 -- 'Usage: tmpcd'
+    return 2
+  fi
+  folder=$(command mktemp -d "${TMPDIR:-/tmp}/tmpcd.XXXXXXXXXX") || return
+  builtin cd -- "${folder:a}"
+}

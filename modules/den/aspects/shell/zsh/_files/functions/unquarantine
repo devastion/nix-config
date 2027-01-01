@@ -1,0 +1,44 @@
+#!/usr/bin/env zsh
+
+unquarantine() {
+  emulate -L zsh
+  local source attribute
+  local -i preview=0 failed=0 unchanged
+  local -a attributes=(
+    com.apple.metadata:kMDItemDownloadedDate
+    com.apple.metadata:kMDItemWhereFroms
+    com.apple.quarantine
+  )
+  if [[ ${1-} == --preview ]]; then
+    preview=1
+    shift
+  fi
+  if ((! $#)); then
+    print -ru2 -- 'Usage: unquarantine [--preview] PATH...'
+    return 1
+  fi
+
+  for source; do
+    if [[ ! -e $source ]]; then
+      print -ru2 -- "unquarantine: not found: $source"
+      failed=1
+      continue
+    fi
+    if ((preview)); then
+      print -r -- "$source"
+      continue
+    fi
+
+    unchanged=0
+    for attribute in "${attributes[@]}"; do
+      command xattr -r -d "$attribute" -- "$source" 2>/dev/null || unchanged=1
+    done
+    if ((unchanged)); then
+      print -ru2 -- "Some marks were absent or unchanged: $source"
+      failed=1
+    else
+      print -r -- "Removed the marks from: $source"
+    fi
+  done
+  return $failed
+}

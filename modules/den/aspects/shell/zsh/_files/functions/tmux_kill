@@ -1,0 +1,7 @@
+#!/usr/bin/env zsh
+
+tmux_kill() {
+  emulate -L zsh
+  _tmux_inside || return
+  _confirm 'End this session?' && command tmux kill-session
+}

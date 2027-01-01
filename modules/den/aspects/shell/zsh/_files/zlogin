@@ -1,0 +1,30 @@
+#!/usr/bin/env zsh
+
+() {
+  emulate -L zsh
+  [[ -o interactive && -n ${SSH_TTY-} && -z ${TMUX-} ]] || return 0
+  local output line
+  local -a units sessions
+
+  if ((${+commands[systemctl]})); then
+    output=$(command systemctl list-units --failed --plain --no-legend \
+      --no-pager 2>/dev/null)
+    for line in "${(@f)output}"; do
+      [[ -z $line ]] || units+=("${line%% *}")
+    done
+    ((! $#units)) || print -rP -- "%F{red}Failed services:%f ${(j:, :)units//\%/%%}"
+  fi
+
+  if ((${+commands[tmux]})); then
+    output=$(command tmux list-sessions -F '#{session_name}' 2>/dev/null)
+    sessions=(${(f)output})
+    ((! $#sessions)) ||
+      print -rP -- "%F{cyan}Tmux sessions:%f ${(j:, :)sessions//\%/%%} (ta to attach)"
+  fi
+}
+
+((! ${+functions[_zsh_compile_compdump]})) || _zsh_compile_compdump
+
+if [[ -o interactive && -z ${TMUX-} ]] && ((${+functions[todo]})); then
+  todo
+fi

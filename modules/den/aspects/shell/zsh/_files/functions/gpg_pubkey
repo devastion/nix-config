@@ -1,0 +1,8 @@
+#!/usr/bin/env zsh
+
+gpg_pubkey() {
+  emulate -L zsh
+  local id=${1-}
+  [[ -n $id ]] || id=$(_gpg_default_key) || return
+  command gpg --armor --export "$id"
+}

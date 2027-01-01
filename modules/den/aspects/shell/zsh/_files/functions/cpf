@@ -1,0 +1,15 @@
+#!/usr/bin/env zsh
+
+cpf() {
+  emulate -L zsh
+  local file=${1:-$PWD}
+  if (($# > 1)); then
+    print -ru2 -- 'Usage: cpf [FILE]'
+    return 2
+  fi
+  if [[ ! -e $file && ! -L $file ]]; then
+    print -ru2 -- "cpf: not found: $file"
+    return 1
+  fi
+  print -rn -- "${file:a}" | command pbcopy
+}

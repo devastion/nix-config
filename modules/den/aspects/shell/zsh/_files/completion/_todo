@@ -1,0 +1,15 @@
+#compdef todo
+
+local file="${TODO_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/zsh/todo}"
+local -a items numbers
+local -i i
+
+if ((CURRENT == 2)); then
+  compadd -- -d
+elif [[ $words[2] == -d && $CURRENT == 3 && -s $file ]]; then
+  items=("${(@f)$(<$file)}")
+  for ((i = 1; i <= $#items; i++)); do
+    numbers+=("$i:$items[i]")
+  done
+  _describe -V item numbers
+fi

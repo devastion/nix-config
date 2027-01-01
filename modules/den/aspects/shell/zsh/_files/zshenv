@@ -1,0 +1,5 @@
+#!/usr/bin/env zsh
+
+if [[ -o interactive && ${ZSH_PROFILE_STARTUP-} == 1 ]]; then
+  zmodload zsh/zprof
+fi

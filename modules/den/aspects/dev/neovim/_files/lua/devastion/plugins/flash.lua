@@ -1,0 +1,15 @@
+local lazy = require('devastion.utils.lazy')
+local util = require('devastion.utils')
+
+local load = lazy.load({ 'flash.nvim' }, function()
+  require('flash').setup({ modes = { char = { enabled = false } } })
+end)
+
+util.map({ 'n', 'x', 'o' }, '<leader>j', function()
+  load()
+  require('flash').jump()
+end, 'Jump to a label')
+util.map({ 'n', 'x', 'o' }, '<leader>J', function()
+  load()
+  require('flash').treesitter()
+end, 'Select a syntax node')

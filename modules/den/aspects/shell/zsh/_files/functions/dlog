@@ -1,0 +1,10 @@
+#!/usr/bin/env zsh
+
+dlog() {
+  emulate -L zsh
+  if (($# < 1 || $# > 2)); then
+    print -ru2 -- 'Usage: dlog CONTAINER [LINES]'
+    return 2
+  fi
+  command docker logs --follow --tail "${2:-10}" "$1"
+}

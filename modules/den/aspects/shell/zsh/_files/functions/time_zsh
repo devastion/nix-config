@@ -1,0 +1,26 @@
+#!/usr/bin/env zsh
+
+time_zsh() {
+  emulate -L zsh
+  local runs=${1:-20}
+  local -F started
+  local -i run elapsed
+  local -a times
+  if (($# > 1)) || [[ $runs != <1-> ]]; then
+    print -ru2 -- 'Usage: time_zsh [RUNS]'
+    return 2
+  fi
+
+  zmodload zsh/datetime || return 1
+  for ((run = 0; run <= runs; run++)); do
+    started=$EPOCHREALTIME
+    command zsh -i -c exit &>/dev/null
+    elapsed=$(((EPOCHREALTIME - started) * 1000000))
+    ((run == 0)) || times+=($elapsed)
+  done
+
+  times=(${(n)times})
+  printf 'median %.1f ms, min %.1f ms, max %.1f ms\n' \
+    $(((times[(runs + 1) / 2] + times[(runs + 2) / 2]) / 2000.0)) \
+    $((times[1] / 1000.0)) $((times[-1] / 1000.0))
+}

@@ -1,0 +1,7 @@
+{
+  "ShellCheck disable": {
+    "prefix": "scd",
+    "description": "Disable a ShellCheck rule",
+    "body": ["# shellcheck disable=SC$1"]
+  }
+}

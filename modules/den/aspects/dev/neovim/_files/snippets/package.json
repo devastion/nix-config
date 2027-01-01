@@ -1,0 +1,31 @@
+{
+  "name": "snippets",
+  "contributes": {
+    "snippets": [
+      {
+        "language": "lua",
+        "path": "./lua.json"
+      },
+      {
+        "language": "nix",
+        "path": "./nix.json"
+      },
+      {
+        "language": "zsh",
+        "path": "./zsh.json"
+      },
+      {
+        "language": [
+          "sh",
+          "bash",
+          "zsh"
+        ],
+        "path": "./shell.json"
+      },
+      {
+        "language": "just",
+        "path": "./just.json"
+      }
+    ]
+  }
+}

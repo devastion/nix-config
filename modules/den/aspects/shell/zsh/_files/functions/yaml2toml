@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+yaml2toml() {
+  emulate -L zsh
+  command yq --prettyPrint --input-format=yaml --output-format=toml '.' "$@"
+}

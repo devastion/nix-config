@@ -1,0 +1,4 @@
+#compdef vp
+
+((${+functions[_clap_dynamic_completer_vp]})) || eval "$(VP_COMPLETE=zsh command vp)"
+_clap_dynamic_completer_vp "$@"

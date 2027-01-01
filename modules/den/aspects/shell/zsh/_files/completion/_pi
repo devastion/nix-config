@@ -1,0 +1,154 @@
+#compdef pi pi-bolt
+
+_pi_sessions() {
+  local root=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/sessions
+  local directory="$root/--${${PWD#/}//[\/\\:]/-}--"
+  [[ -z ${PI_CODING_AGENT_SESSION_DIR-} ]] ||
+    directory=$PI_CODING_AGENT_SESSION_DIR
+  local -a files=("$directory"/*.jsonl(N.om[1,15])) sessions
+  local file title
+  for file in "${files[@]}"; do
+    title=''
+    ((! ${+commands[jq]})) || title=$(command jq -rn '
+      first(inputs | select(.type == "message" and .message.role == "user")
+        | .message.content
+        | if type == "string" then . else map(.text // empty) | join(" ") end
+        | gsub("[[:space:][:cntrl:]]+"; " ") | .[:80])' "$file" 2>/dev/null)
+    sessions+=("${${file:t:r}#*_}:${title:-no prompt}")
+  done
+  _describe -V -t sessions 'recent session' sessions
+}
+
+_pi_models() {
+  local cache_policy
+  zstyle -s ":completion:${curcontext}:" cache-policy cache_policy
+  [[ -n $cache_policy ]] ||
+    zstyle ":completion:${curcontext}:" cache-policy _pi_models_stale
+  local -a _pi_model_list
+  if _cache_invalid pi-models || ! _retrieve_cache pi-models; then
+    _pi_model_list=(${(f)"$(
+      command pi --offline --list-models 2>/dev/null |
+        command awk 'NR > 1 && NF >= 6 { print $1 "/" $2 }'
+    )"})
+    ((! $#_pi_model_list)) || _store_cache pi-models _pi_model_list
+  fi
+  compadd -a "$@" - _pi_model_list
+}
+
+_pi_models_stale() {
+  local -a fresh=("$1"(N.mh-24))
+  ((! $#fresh))
+}
+
+_pi_message() {
+  if compset -P '@'; then
+    _files
+  else
+    _message 'message, or @file'
+  fi
+}
+
+_pi_first() {
+  local -a commands=(
+    'install:install an extension source'
+    'remove:remove an extension source'
+    'uninstall:remove an extension source'
+    'update:update pi, extensions or model catalogs'
+    'list:list installed extensions'
+    'config:enable or disable package resources'
+    'auth:log in or out, or check a provider'
+    'mcp:manage MCP servers'
+    'service:run remote control at login'
+    'remote-control:turn remote control on or off'
+    'doctor:print a report of this installation'
+    'compile:compile the installed extensions into Pi-Bolt'
+  )
+  if [[ $PREFIX != @* ]]; then
+    _describe -t commands 'pi command' commands
+  fi
+  _pi_message
+}
+
+_pi() {
+  local curcontext=$curcontext state line
+  local trust='(-a --approve -na --no-approve)'
+  local -A opt_args
+  local -a actions
+
+  if ((CURRENT > 2)); then
+    case ${words[2]} in
+    auth) actions=(login logout print-api-key print-bearer-token check) ;;
+    mcp) actions=(add remove list login logout) ;;
+    service) actions=(install uninstall status pair logs) ;;
+    remote-control) actions=(enable disable status) ;;
+    doctor | compile)
+      _arguments '--help[show help]'
+      return
+      ;;
+    install)
+      _arguments '(-l --local)'{-l,--local}'[install for this project]' \
+        '2:source:_files -/'
+      return
+      ;;
+    remove | uninstall | update | list | config)
+      _arguments '(-l --local)'{-l,--local}'[use the project settings]' \
+        '--help[show help]' '*:source:'
+      return
+      ;;
+    esac
+    if (($#actions)); then
+      if ((CURRENT == 3)); then
+        compadd -a actions
+      else
+        _message 'argument'
+      fi
+      return
+    fi
+  fi
+
+  _arguments \
+    '(-c --continue)'{-c,--continue}'[continue the latest session here]' \
+    '(-r --resume)'{-r,--resume}'[pick a session to resume]' \
+    '--session[open a session]:session:_pi_sessions' \
+    '--session-id[use or create a session with this ID]:session ID:' \
+    '--fork[fork a session into this directory]:session:_pi_sessions' \
+    '--session-dir[session storage]:directory:_files -/' \
+    '--no-session[do not save the session]' \
+    '(-n --name)'{-n,--name}'[set the session name]:name:' \
+    '--model[model pattern or ID]:model:_pi_models' \
+    '--models[models to cycle with Ctrl-P]:models:_sequence _pi_models' \
+    '--provider[provider for --model]:provider:' \
+    '--thinking[thinking level]:level:(off minimal low medium high xhigh max)' \
+    '--list-models[list available models]' \
+    '(-p --print)'{-p,--print}'[print the answer and exit]' \
+    '--mode[output mode]:mode:(text json rpc)' \
+    '--tui-mode[interface mode]:mode:(fullscreen regular)' \
+    '--system-prompt[replace the system prompt]:text:' \
+    '*--append-system-prompt[add to the system prompt]:text or file:_files' \
+    '(-t --tools)'{-t,--tools}'[allow only these tools]:tools:' \
+    '(-xt --exclude-tools)'{-xt,--exclude-tools}'[disable these tools]:tools:' \
+    '(-nt --no-tools)'{-nt,--no-tools}'[disable all tools]' \
+    '(-nbt --no-builtin-tools)'{-nbt,--no-builtin-tools}'[no built-in tools]' \
+    '*'{-e,--extension}'[load an extension]:extension:_files' \
+    '(-ne --no-extensions)'{-ne,--no-extensions}'[skip extension discovery]' \
+    '--no-mcp[disable MCP servers]' \
+    '*--skill[load a skill]:skill:_files' \
+    '(-ns --no-skills)'{-ns,--no-skills}'[skip skill discovery]' \
+    '*--prompt-template[load a prompt template]:template:_files' \
+    '(-np --no-prompt-templates)'{-np,--no-prompt-templates}'[skip templates]' \
+    '*--theme[load a theme]:theme:_files' \
+    '--use-theme[theme for this run]:theme:' \
+    '--no-themes[skip theme discovery]' \
+    '(-nc --no-context-files)'{-nc,--no-context-files}'[skip AGENTS.md files]' \
+    '--export[export a session to HTML]:session file:_files -g "*.jsonl"' \
+    '--agent-dir[config directory]:directory:_files -/' \
+    "$trust"{-a,--approve}'[trust project files]' \
+    "$trust"{-na,--no-approve}'[ignore project files]' \
+    '--offline[disable startup network use]' \
+    '--verbose[show the full startup output]' \
+    '(- *)'{-h,--help}'[show help]' \
+    '(- *)'{-v,--version}'[show the version]' \
+    '1: :_pi_first' '*: :_pi_message'
+}
+
+_pi "$@"

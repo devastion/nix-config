@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+gpg_clear_cache() {
+  emulate -L zsh
+  command gpg-connect-agent reloadagent /bye
+}

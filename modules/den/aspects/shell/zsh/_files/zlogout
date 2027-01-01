@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+if [[ -o interactive ]] && ((SHLVL == 1)) &&
+  [[ -n ${SSH_TTY-} || $TTY == /dev/tty[0-9]* ]]; then
+  print -n -- "${terminfo[clear]-}"
+fi

@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+plist_to_json() {
+  emulate -L zsh
+  command plutil -convert json -r -o - -- "${1:--}"
+}

@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+tmux_kill_server() {
+  emulate -L zsh
+  _confirm 'End tmux and all sessions?' && command tmux kill-server
+}

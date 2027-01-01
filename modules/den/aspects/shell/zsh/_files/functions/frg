@@ -1,0 +1,19 @@
+#!/usr/bin/env zsh
+
+frg() {
+  emulate -L zsh
+  local selection file line
+  local reload='reload:rg --column --line-number --no-heading --color=always'
+  reload+=' --smart-case -- {q} || :'
+  selection=$(
+    SHELL=/bin/sh command fzf --disabled --ansi --no-multi --query="$*" \
+      --bind="start:$reload" --bind="change:$reload" --delimiter=: \
+      --prompt='Search> ' --header='Enter: open  Ctrl-O: open and keep searching' \
+      --preview='bat --style=numbers --color=always --highlight-line={2} -- {1}' \
+      --preview-window='nohidden,up,60%,border-bottom,+{2}/2' \
+      --bind='ctrl-o:execute:${EDITOR:-vi} +{2} -- {1}'
+  ) || return
+  file=${selection%%:*}
+  line=${${selection#*:}%%:*}
+  ${=EDITOR:-vi} "+$line" -- "$file"
+}

@@ -1,0 +1,18 @@
+#!/usr/bin/env zsh
+
+urlencode() {
+  emulate -L zsh -o no_multibyte
+  local text=${1-} byte hex output
+  (($#)) || text=$(</dev/stdin)
+  for byte in ${(s::)text}; do
+    case $byte in
+    [A-Za-z0-9._~-]) output+=$byte ;;
+    ' ') output+=+ ;;
+    *)
+      printf -v hex '%%%02X' "'$byte"
+      output+=$hex
+      ;;
+    esac
+  done
+  print -r -- "$output"
+}

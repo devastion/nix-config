@@ -1,0 +1,11 @@
+#!/usr/bin/env zsh
+
+dip() {
+  emulate -L zsh
+  if (($# != 1)); then
+    print -ru2 -- 'Usage: dip CONTAINER'
+    return 2
+  fi
+  command docker inspect --format \
+    '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' "$1"
+}

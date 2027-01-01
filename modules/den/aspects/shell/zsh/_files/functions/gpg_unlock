@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+gpg_unlock() {
+  emulate -L zsh
+  print unlock | command gpg --clearsign >/dev/null && print OK
+}

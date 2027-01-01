@@ -1,0 +1,8 @@
+#!/usr/bin/env zsh
+
+_tmux_inside() {
+  emulate -L zsh
+  [[ -z ${TMUX-} ]] || return 0
+  print -ru2 -- 'tmux: run this inside a session'
+  return 1
+}

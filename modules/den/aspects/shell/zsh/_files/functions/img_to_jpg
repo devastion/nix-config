@@ -1,0 +1,39 @@
+#!/usr/bin/env zsh
+
+img_to_jpg() {
+  emulate -L zsh
+  local file output work
+  local -i failed=0
+  if ((! $#)); then
+    print -ru2 -- 'Usage: img_to_jpg IMAGE...'
+    return 1
+  fi
+
+  for file; do
+    output=${file:r}.jpg
+    if [[ ! -f $file ]]; then
+      print -ru2 -- "img_to_jpg: not found: $file"
+      failed=1
+      continue
+    fi
+    if [[ -e $output || -L $output ]]; then
+      print -ru2 -- "img_to_jpg: $output already exists"
+      failed=1
+      continue
+    fi
+
+    work=$(command mktemp -d "${output:h}/.img_to_jpg.XXXXXXXX") || return
+    {
+      if command magick "${file:a}[0]" -quality 100 "$work/image.jpg" &&
+        command ln -- "$work/image.jpg" "$output"; then
+        print -r -- "Converted: $file -> $output"
+      else
+        failed=1
+      fi
+    } always {
+      command rm -f -- "$work/image.jpg"
+      command rmdir -- "$work"
+    }
+  done
+  return $failed
+}

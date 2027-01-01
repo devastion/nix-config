@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+
+optdiff() {
+  local options=$(set -o)
+  emulate -L zsh
+  local work
+  work=$(command mktemp -d "${TMPDIR:-/tmp}/optdiff.XXXXXXXX") || return 1
+  {
+    command zsh -dfi -c 'set -o' >"$work/default" || return 1
+    print -r -- "$options" >"$work/current"
+    command delta "$work/default" "$work/current"
+  } always {
+    command rm -f -- "$work/default" "$work/current"
+    command rmdir -- "$work"
+  }
+}

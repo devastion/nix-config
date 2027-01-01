@@ -1,0 +1,7 @@
+{
+  "Recipe": {
+    "prefix": "rec",
+    "description": "Recipe with a description",
+    "body": ["[doc(\"$1\")]", "${2:name}:", "\t$0"]
+  }
+}

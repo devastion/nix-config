@@ -1,0 +1,9 @@
+#!/usr/bin/env zsh
+
+_tmux_own_sessions() {
+  emulate -L zsh -o extended_glob
+  reply=(
+    ${(f)"$(command tmux list-sessions -F '#{session_name}' 2>/dev/null)"}
+  )
+  reply=(${reply:#(#i)(claude|copilot|cursor|codex|grok)*})
+}

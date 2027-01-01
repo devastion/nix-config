@@ -1,0 +1,10 @@
+#!/usr/bin/env zsh
+
+_tmux_session_name() {
+  emulate -L zsh
+  local name
+  name=$(command git rev-parse --show-toplevel 2>/dev/null) || name=$PWD
+  name=${${name:t}//./_}
+  name=${name//[^a-zA-Z0-9_-]/-}
+  print -r -- "${name:-default}"
+}

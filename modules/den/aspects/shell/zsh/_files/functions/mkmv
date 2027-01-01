@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+
+mkmv() {
+  emulate -L zsh
+  local destination=${@[-1]-}
+  if (($# < 2)); then
+    print -ru2 -- 'Usage: mkmv SOURCE... DESTINATION'
+    return 2
+  fi
+  if (($# > 2)) || [[ $destination == */ || -d $destination ]]; then
+    command mkdir -p -- "$destination" || return
+  else
+    command mkdir -p -- "${destination:h}" || return
+  fi
+  command mv -i -- "$@"
+}

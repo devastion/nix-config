@@ -1,0 +1,17 @@
+#!/usr/bin/env zsh
+
+tmux_send() {
+  emulate -L zsh
+  local -i panes
+  _tmux_inside || return
+  panes=$(command tmux display-message -p -t "${TMUX_PANE-}" \
+    '#{window_panes}') || return
+  if ((panes < 2)); then
+    print -ru2 -- 'tmux_send: this window has no other pane'
+    return 1
+  fi
+  command tmux send-keys -t .+ C-u &&
+    command tmux set-buffer -- "$*" &&
+    command tmux paste-buffer -t .+ &&
+    command tmux send-keys -t .+ Enter
+}

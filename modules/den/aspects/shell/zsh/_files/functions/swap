@@ -1,0 +1,32 @@
+#!/usr/bin/env zsh
+
+swap() {
+  emulate -L zsh
+  local folder=${1:h} staging
+  local -a move=(command mv -T --update=none-fail --)
+  local -i moved=0
+  if (($# != 2)) || [[ -z $1 || -z $2 ]]; then
+    print -ru2 -- 'Usage: swap FILE FILE'
+    return 2
+  fi
+  if [[ ! -f $1 || ! -f $2 || -L $1 || -L $2 || $1 -ef $2 ]]; then
+    print -ru2 -- 'swap: expected two different regular files'
+    return 1
+  fi
+
+  [[ $folder == /* ]] || folder=$PWD/$folder
+  staging=$(command mktemp -d "$folder/.swap.XXXXXXXXXX") || return
+  {
+    "${move[@]}" "$1" "$staging/original" || return 1
+    "${move[@]}" "$2" "$1" || return 1
+    moved=1
+    "${move[@]}" "$staging/original" "$2" || return 1
+  } always {
+    if [[ -e $staging/original ]]; then
+      ((! moved)) || "${move[@]}" "$1" "$2"
+      "${move[@]}" "$staging/original" "$1"
+    fi
+    command rmdir -- "$staging" ||
+      print -ru2 -- "swap: check the saved file in $staging"
+  }
+}

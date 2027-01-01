@@ -1,0 +1,12 @@
+#!/usr/bin/env zsh
+
+mkcd() {
+  emulate -L zsh
+  local folder=${1-}
+  if (($# != 1)) || [[ -z $folder ]]; then
+    print -ru2 -- 'Usage: mkcd FOLDER'
+    return 2
+  fi
+  [[ $folder == /* ]] || folder=./$folder
+  command mkdir -p -- "$folder" && builtin cd -- "$folder"
+}

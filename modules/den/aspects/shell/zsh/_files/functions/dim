@@ -1,0 +1,7 @@
+#!/usr/bin/env zsh
+
+dim() {
+  emulate -L zsh
+  command docker images --format \
+    'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}' "$@"
+}

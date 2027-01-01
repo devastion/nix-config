@@ -1,0 +1,8 @@
+#!/usr/bin/env zsh
+
+psgrep() {
+  emulate -L zsh
+  local processes
+  processes=$(command ps aux) || return
+  print -r -- "$processes" | command grep "$@"
+}

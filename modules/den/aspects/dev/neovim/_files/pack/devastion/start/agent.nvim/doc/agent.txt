@@ -1,0 +1,93 @@
+*agent.txt*	Run AI command-line tools beside your code
+
+==============================================================================
+SETUP						*agent-setup*
+
+>lua
+    require('agent.config').setup({
+      is_secret = function(source) return false end,
+      prompts = { explain = 'Explain {this} briefly', tests = false },
+      layout = 'right',
+      size = { right = 0.35 },
+    })
+<
+is_secret	Called with a buffer number or path. Return true to ask before
+		the content is sent, and to hide it in the draft. By default,
+		everything is secret.
+on_reveal	Called with the draft's buffer when secret text is revealed.
+on_open		Called with a name and a close function before a window opens.
+		Has to close the other floating windows.
+tools		Tools to add or replace by name. false removes one.
+prompts		Prompts to add or replace by name. false removes one. They can
+		use {this}, {file}, {file_diagnostics} and {qflist}.
+layout		"float" (default) or "right".
+size		Share of the screen, from 0 to 1, for each layout.
+
+==============================================================================
+SESSIONS					*agent-sessions*
+
+Text goes to the session of the project you send it from. With several, the
+selected one wins, then the one used last. If only other projects have a
+session, you choose one or start a new one. A chosen session then also serves
+this project until it ends.
+
+Text sent while an agent starts is pasted in order once it is ready, as it was
+when you sent it. Nothing is submitted for you.
+
+A session is "starting", "working", "idle", "unread" or "exited". It becomes
+unread when it sends a terminal notification or goes quiet while hidden.
+Going quiet is only a guess that it is done.
+
+require('agent').status() returns the number of sessions as total, working
+and unread, for a status line.
+
+==============================================================================
+COMMANDS					*:Agent*
+
+A `!` keeps the focus in your window, for diagnostics, file, prompt,
+quickfix, selection and draft paste.
+
+Command					Key		Does ~
+:Agent [toggle]				<leader>aa	Show or hide
+					<C-.>
+:Agent layout [float|right]		<leader>a|	Switch layout
+:Agent model				<leader>am	Switch model
+:Agent select [index]			<leader>ass	Select a session
+:Agent new [dir]			<leader>asn	Start an agent
+:Agent new_in				<leader>asN	Ask for a folder, then start
+:Agent continue				<leader>asc	Continue the last conversation
+:Agent resume				<leader>asr	Resume a conversation
+:Agent open [id]			<leader>aso	Open a conversation by ID
+:Agent label [text]			<leader>asl	Label a session
+:Agent close				<leader>asx	Close a session
+:Agent file				<leader>af	Send the file
+:Agent files				<leader>aF	Insert a project file
+:Agent diagnostics			<leader>ad	Send line diagnostics
+:Agent quickfix				<leader>aq	Send the quickfix list
+:Agent prompt [name]			<leader>ap	Send a prompt
+:{range}Agent selection			<leader>av	Send lines (Visual mode)
+:Agent words				<leader>aw	Insert a word from the output
+:Agent context [kind]			<leader>ab	Share as context
+:Agent draft [action]			<leader>ae	Review the draft
+:Agent focus, hide, next, prev
+
+==============================================================================
+AGENT WINDOW					*agent-window*
+
+q		Hide the window (Normal mode)
+gf		Open the file under the cursor (Normal mode)
+]a  [a		Next and previous session (Normal mode)
+<M-.> <M-,>	Next and previous session (Terminal mode)
+
+==============================================================================
+DRAFT						*agent-draft*
+
+A draft collects files, selections, quickfix lists and notes, to paste them
+together. Press ? in its window for all keys.
+
+:Agent draft add {file|note|quickfix|selection}
+:Agent draft paste, target, discard
+:Agent draft edit|recapture|remove|up|down {index}
+
+==============================================================================
+ vim:tw=78:ts=8:noet:ft=help:norl:

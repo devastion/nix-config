@@ -1,0 +1,15 @@
+:ChmodX	file-operations.txt	/*:ChmodX*
+:CreateNewFile	file-operations.txt	/*:CreateNewFile*
+:CreateNewFileInFolder	file-operations.txt	/*:CreateNewFileInFolder*
+:DiffSaved	file-operations.txt	/*:DiffSaved*
+:DuplicateFile	file-operations.txt	/*:DuplicateFile*
+:MoveAndRenameFile	file-operations.txt	/*:MoveAndRenameFile*
+:MoveSelectionToNewFile	file-operations.txt	/*:MoveSelectionToNewFile*
+:MoveToFolderInCwd	file-operations.txt	/*:MoveToFolderInCwd*
+:RenameFile	file-operations.txt	/*:RenameFile*
+:ShowInSystemExplorer	file-operations.txt	/*:ShowInSystemExplorer*
+:TrashFile	file-operations.txt	/*:TrashFile*
+file-operations-commands	file-operations.txt	/*file-operations-commands*
+file-operations-lsp	file-operations.txt	/*file-operations-lsp*
+file-operations-setup	file-operations.txt	/*file-operations-setup*
+file-operations.txt	file-operations.txt	/*file-operations.txt*

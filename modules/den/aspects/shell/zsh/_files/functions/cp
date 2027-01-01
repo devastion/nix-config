@@ -1,0 +1,10 @@
+#!/usr/bin/env zsh
+
+cp() {
+  emulate -L zsh
+  if (($# == 1)) && [[ $1 != -* ]]; then
+    command cp -iv -- "$1" .
+  else
+    command cp -iv "$@"
+  fi
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/env zsh
+
+dprune() {
+  emulate -L zsh
+  if (($# > 1)) || [[ -n ${1-} && $1 != -a ]]; then
+    print -ru2 -- 'Usage: dprune [-a]'
+    return 2
+  fi
+  command docker system prune --force || return
+  [[ ${1-} == -a ]] || return 0
+  _confirm 'Also delete unused volumes and images?' || return
+  command docker volume prune --force &&
+    command docker image prune --all --force
+}

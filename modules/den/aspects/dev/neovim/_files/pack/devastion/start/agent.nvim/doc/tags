@@ -1,0 +1,6 @@
+:Agent	agent.txt	/*:Agent*
+agent-draft	agent.txt	/*agent-draft*
+agent-sessions	agent.txt	/*agent-sessions*
+agent-setup	agent.txt	/*agent-setup*
+agent-window	agent.txt	/*agent-window*
+agent.txt	agent.txt	/*agent.txt*

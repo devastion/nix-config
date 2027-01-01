@@ -1,0 +1,18 @@
+{
+  "Function file": {
+    "prefix": "zfn",
+    "description": "Autoloaded zsh function",
+    "body": [
+      "#!/usr/bin/env zsh",
+      "",
+      "${1:$TM_FILENAME_BASE}() {",
+      "\temulate -L zsh",
+      "\tif ((! \\$#)); then",
+      "\t\tprint -ru2 -- 'Usage: ${2:$TM_FILENAME_BASE} ${3:PATH...}'",
+      "\t\treturn 2",
+      "\tfi",
+      "\t$0",
+      "}"
+    ]
+  }
+}

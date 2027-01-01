@@ -1,0 +1,8 @@
+#compdef dai dlog dip dstat
+
+local -a containers options
+[[ $service != (dlog|dip) ]] || options=(--all)
+((CURRENT == 2)) || [[ $service == dstat ]] || return 1
+containers=(${(f)"$(_call_program containers \
+  docker ps $options --format '"{{.Names}}"' 2>/dev/null)"})
+((! $#containers)) || compadd -- "${containers[@]}"

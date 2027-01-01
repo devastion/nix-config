@@ -1,0 +1,32 @@
+#!/usr/bin/env zsh
+
+print_color() {
+  emulate -L zsh
+  local style='' color=''
+  local -i print_code=0
+  local -a options
+
+  while (($#)) && [[ -z $color ]]; do
+    case $1 in
+    bold | bright) style+='\e[1m' ;;
+    dim) style+='\e[2m' ;;
+    underline) style+='\e[4m' ;;
+    -c) print_code=1 ;;
+    -*) options+=("$1") ;;
+    <0-255>) color=$1 ;;
+    *) break ;;
+    esac
+    shift
+  done
+
+  if [[ -z $color ]]; then
+    print -ru2 -- 'Usage: print_color [-c] [bold|dim|underline] 0-255 TEXT...'
+    return 1
+  fi
+  if ((print_code)); then
+    color="%F{$color}"
+    print -r -- "${(qqqq)${(%)color}}"
+  else
+    print "${options[@]}" -- "$style\e[38;5;${color}m$*\e[0m"
+  fi
+}

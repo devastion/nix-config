@@ -1,0 +1,40 @@
+#!/usr/bin/env zsh
+
+todo() {
+  emulate -L zsh
+  local file="${TODO_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/zsh/todo}"
+  local -a items
+  local -i i
+  [[ ! -s $file ]] || items=("${(@f)$(<$file)}")
+
+  case ${1-} in
+  '')
+    ((! $#)) || return 2
+    (($#items)) || return 0
+    print -P -- '%B%F{yellow}To-do%f%b'
+    for ((i = 1; i <= $#items; i++)); do
+      print -r -- "  $i. $items[i]"
+    done
+    return 0
+    ;;
+  -d)
+    if (($# != 2)) || [[ $2 != <1-> ]] || (($2 > $#items)); then
+      print -ru2 -- "todo: no such item: ${2-}"
+      return 1
+    fi
+    items[$2]=()
+    ;;
+  -*)
+    print -ru2 -- 'Usage: todo [TEXT... | -d NUMBER]'
+    return 2
+    ;;
+  *) items+=("${*//$'\n'/ }") ;;
+  esac
+
+  command mkdir -p -- "${file:h}" || return
+  if (($#items)); then
+    print -rl -- "${items[@]}" >|"$file"
+  else
+    : >|"$file"
+  fi
+}

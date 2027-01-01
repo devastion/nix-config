@@ -1,0 +1,37 @@
+#!/usr/bin/env zsh
+
+cd() {
+  local target root current
+
+  if ((! $#)); then
+    root=$(command git rev-parse --show-toplevel 2>/dev/null)
+    [[ -n $root && $root != "$PWD" ]] || root=$HOME
+    builtin cd -- "$root"
+    return
+  fi
+
+  if (($# > 1)) || [[ $1 == [-+]* ]]; then
+    builtin cd "$@"
+    return
+  fi
+
+  target=$1
+  if [[ -f $target ]]; then
+    builtin cd -- "${target:h}"
+  elif [[ -d $target || $target == */* || -z $target ]]; then
+    builtin cd -- "$target"
+  elif [[ $target == 0 ]]; then
+    root=$(command git rev-parse --show-toplevel 2>/dev/null)
+    builtin cd -- "${root:-..}"
+  elif [[ $target == <-> ]]; then
+    up "$target"
+  elif ! builtin cd -- "$target" 2>/dev/null; then
+    current=$PWD
+    [[ ${_ZO_RESOLVE_SYMLINKS-} != 1 ]] || current=${PWD:A}
+    if target=$(command zoxide query --exclude "$current" -- "$target"); then
+      builtin cd -- "$target"
+    else
+      builtin cd -- "$1"
+    fi
+  fi
+}

@@ -1,0 +1,18 @@
+#!/usr/bin/env zsh
+
+fkeys() {
+  emulate -L zsh
+  local keymap line
+  {
+    for keymap in viins vicmd visual viopp; do
+      bindkey -M "$keymap" | while IFS= read -r line; do
+        case $line in
+        *' '(self-insert|self-insert-unmeta|digit-argument)) ;;
+        *' undefined-key') ;;
+        *) print -r -- "${(r:7:)keymap} $line" ;;
+        esac
+      done
+    done
+  } | command fzf --no-multi --no-sort --prompt='key> ' --query="$*" \
+    --header='keymap  key  widget'
+}

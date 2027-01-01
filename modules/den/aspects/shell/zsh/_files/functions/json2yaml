@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+json2yaml() {
+  emulate -L zsh
+  command yq --prettyPrint --input-format=json --output-format=yaml '.' "$@"
+}

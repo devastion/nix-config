@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+toml2json() {
+  emulate -L zsh
+  command yq --prettyPrint --input-format=toml --output-format=json '.' "$@"
+}

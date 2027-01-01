@@ -1,0 +1,10 @@
+#!/usr/bin/env zsh
+
+_confirm() {
+  emulate -L zsh
+  local -i result
+  read -q "?$1 [y/N] "
+  result=$?
+  print
+  return $result
+}

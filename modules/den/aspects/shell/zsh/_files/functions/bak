@@ -1,0 +1,49 @@
+#!/usr/bin/env zsh
+
+bak() {
+  emulate -L zsh
+  local now source target name destination folder
+  local backup_dir=${BACKUP_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/bak}
+  local -i global=0 failed=0
+  if [[ ${1-} == -g ]]; then
+    global=1
+    shift
+  fi
+  if ((! $#)); then
+    print -ru2 -- 'Usage: bak [-g] PATH...'
+    return 1
+  fi
+
+  now=$(command date +%Y%m%d-%H%M%S)
+  if ((global)); then
+    command mkdir -p -- "$backup_dir" || return 1
+  fi
+
+  for source; do
+    target=${source:a}
+    name=${target:t}
+    if [[ ! -e $source || -z $name ]]; then
+      print -ru2 -- "bak: not found: $source"
+      failed=1
+      continue
+    fi
+    folder=${target:h}
+    [[ $source != */ ]] || target=${target:A}
+    ((! global)) || folder=$backup_dir
+    destination=$(
+      command mktemp -d "$folder/$name.$now.bak.XXXXXXXX"
+    ) || {
+      failed=1
+      continue
+    }
+    if command cp -RP -- "$target" "$destination/$name"; then
+      print -r -- "Backed up: $source -> $destination/"
+    else
+      failed=1
+      command rmdir -- "$destination" 2>/dev/null && continue
+      command mv -- "$destination" "$destination.incomplete" &&
+        print -ru2 -- "bak: incomplete copy in $destination.incomplete"
+    fi
+  done
+  return $failed
+}

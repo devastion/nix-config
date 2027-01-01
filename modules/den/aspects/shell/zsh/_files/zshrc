@@ -1,0 +1,81 @@
+#!/usr/bin/env zsh
+
+typeset -g _zsh_files=${${(%):-%x}:A:h}
+typeset -U path cdpath fpath manpath
+cdpath+=(. ${_zsh_nix[repositories]-} "$HOME" "${XDG_CONFIG_HOME:-$HOME/.config}")
+fpath=("$_zsh_files/completion" $fpath)
+bindkey -v
+
+source "$_zsh_files/shell/options.zsh"
+
+if [[ -x ${HOMEBREW_PREFIX-}/bin/vp ]]; then
+  () {
+    local env="${XDG_CONFIG_HOME:-$HOME/.config}/vite-plus/env"
+    local shim="${XDG_DATA_HOME:-$HOME/.local/share}/vite-plus/bin/vp"
+    [[ -e $env && -x $shim ]] ||
+      "$HOMEBREW_PREFIX/bin/vp" env setup --refresh &>/dev/null
+    if [[ -e $env && -x $shim ]]; then
+      source "$env"
+    else
+      print -ru2 -- "vite-plus: '$HOMEBREW_PREFIX/bin/vp env setup --refresh' failed; run it to see why"
+    fi
+  }
+fi
+
+source "$_zsh_files/completion/cache.zsh"
+source "$_zsh_files/completion/compinit.zsh"
+source "$_zsh_nix[ls-colors]"
+
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$_zsh_nix[muted]"
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+ZSH_AUTOSUGGEST_STRATEGY=(history)
+source "$_zsh_nix[autosuggestions]"
+
+source "$_zsh_nix[defer]"
+
+source "$_zsh_files/zle/widgets.zsh"
+source "$_zsh_files/zle/clipboard.zsh"
+source "$_zsh_files/zle/keybindings.zsh"
+source "$_zsh_files/shell/prompt.zsh"
+source "$_zsh_files/shell/directory.zsh"
+
+source "$_zsh_nix[integrations]"
+source "$_zsh_nix[fzf-tab]"
+source "$_zsh_files/completion/fzf-tab.zsh"
+
+fpath=("$_zsh_files/functions" $fpath)
+autoload -Uz -- "$_zsh_files"/functions/*(:t)
+source "$_zsh_files/shell/history.zsh"
+source "$_zsh_files/shell/aliases.zsh"
+[[ $OSTYPE != darwin* ]] || source "$_zsh_files/shell/macos.zsh"
+
+source "$_zsh_nix[syntax-highlighting]"
+FAST_HIGHLIGHT_STYLES[comment]="fg=$_zsh_nix[muted]"
+
+HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+HISTORY_SUBSTRING_SEARCH_FUZZY=1
+HISTORY_SUBSTRING_SEARCH_GLOBBING_FLAGS=i
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=blue,fg=black,bold'
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='bg=red,fg=black,bold'
+source "$_zsh_nix[history-substring-search]"
+() {
+  local key
+  for key in '^[[A' '^[OA' '^P'; do
+    bindkey -M viins "$key" history-substring-search-up
+  done
+  for key in '^[[B' '^[OB' '^N'; do
+    bindkey -M viins "$key" history-substring-search-down
+  done
+}
+
+AUTOPAIR_SPC_WIDGET=expand-alias
+AUTOPAIR_BKSPC_WIDGET=backward-delete-char
+AUTOPAIR_DELWORD_WIDGET=backward-kill-word
+zsh-defer -a source "$_zsh_nix[autopair]"
+zsh-defer -a _zsh_autosuggest_bind_widgets
+
+if [[ ${ZSH_PROFILE_STARTUP-} == 1 ]] && zmodload -e zsh/zprof; then
+  zprof
+  zmodload -u zsh/zprof
+fi

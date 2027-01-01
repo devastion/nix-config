@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+
+json_to_plist() {
+  emulate -L zsh
+  command plutil -convert xml1 -o - -- "${1:--}"
+}

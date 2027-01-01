@@ -1,0 +1,5 @@
+#compdef tmux_attach
+
+local -a reply
+_tmux_own_sessions
+((! $#reply)) || compadd -- "${reply[@]}"

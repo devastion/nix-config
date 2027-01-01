@@ -1,0 +1,39 @@
+#!/usr/bin/env zsh
+
+rm_ds_store() {
+  emulate -L zsh
+  local source file
+  local -i preview=0 count=0 failed=0
+  local -a files
+  if [[ ${1-} == --preview ]]; then
+    preview=1
+    shift
+  fi
+
+  for source in "${@:-.}"; do
+    if [[ -d $source ]]; then
+      files=("$source"/**/.DS_Store(ND))
+    elif [[ -f $source && ${source:t} == .DS_Store ]]; then
+      files=("$source")
+    elif [[ -e $source ]]; then
+      files=()
+    else
+      print -ru2 -- "rm_ds_store: not found: $source"
+      failed=1
+      continue
+    fi
+
+    for file in "${files[@]}"; do
+      if ((preview)); then
+        print -r -- "$file"
+      elif command rm -f -- "$file"; then
+        ((++count))
+      else
+        failed=1
+      fi
+    done
+  done
+
+  ((preview)) || print -r -- "Deleted $count .DS_Store file(s)."
+  return $failed
+}

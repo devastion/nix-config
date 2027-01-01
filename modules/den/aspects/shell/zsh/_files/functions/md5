@@ -1,0 +1,8 @@
+#!/usr/bin/env zsh
+
+md5() {
+  emulate -L zsh -o pipe_fail
+  command md5sum -- "$@" |
+    command cut -d ' ' -f 1 |
+    command tr -d '\\'
+}

@@ -1,0 +1,11 @@
+#!/usr/bin/env zsh
+
+() {
+  emulate -L zsh
+  local soft hard
+  local -i target=10240
+  soft=$(ulimit -S -n) hard=$(ulimit -H -n)
+  [[ $soft == <-> ]] && ((soft < target)) || return 0
+  [[ $hard != <-> ]] || ((hard >= target)) || target=$hard
+  ulimit -S -n $target 2>/dev/null || return 0
+}

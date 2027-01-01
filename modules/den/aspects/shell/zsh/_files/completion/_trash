@@ -1,0 +1,12 @@
+#compdef trash trash-put
+
+_arguments -s -S \
+  '(- *)'{-h,--help}'[show help]' \
+  '(- *)--version[show version]' \
+  {-d,--directory}'[ignored (rm compatibility)]' \
+  {-f,--force}'[silently ignore nonexistent files]' \
+  {-i,--interactive}'[prompt before every removal]' \
+  {-r,-R,--recursive}'[ignored (rm compatibility)]' \
+  '--trash-dir=[use this trash folder]:trash folder:_directories' \
+  '*'{-v,--verbose}'[explain what is being done]' \
+  '*:file:_files'

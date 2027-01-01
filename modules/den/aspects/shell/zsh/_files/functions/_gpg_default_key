@@ -1,0 +1,19 @@
+#!/usr/bin/env zsh
+
+_gpg_default_key() {
+  emulate -L zsh
+  local line fingerprint
+  local -i secret=0
+  command gpg --batch --with-colons --list-secret-keys 2>/dev/null |
+    while IFS= read -r line; do
+      [[ $line != sec:* ]] || secret=1
+      if ((secret)) && [[ -z $fingerprint && $line == fpr:* ]]; then
+        fingerprint=${${(s.:.)line}[2]}
+      fi
+    done
+  if [[ -z $fingerprint ]]; then
+    print -ru2 -- 'gpg: no secret key found; pass a key ID'
+    return 1
+  fi
+  print -r -- "$fingerprint"
+}

@@ -1,0 +1,18 @@
+#!/usr/bin/env zsh
+
+dai() {
+  emulate -L zsh -o pipe_fail
+  local container=${1-}
+  if [[ -z $container ]]; then
+    container=$(
+      command docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}' |
+        command fzf --no-multi --select-1 --exit-0 --prompt='Container> '
+    ) || {
+      print -ru2 -- 'dai: no container selected'
+      return 1
+    }
+    container=${container%%$'\t'*}
+  fi
+  command docker exec -it -e TERM -e COLORTERM "$container" sh -c \
+    'if command -v bash >/dev/null; then exec bash; else exec sh; fi'
+}

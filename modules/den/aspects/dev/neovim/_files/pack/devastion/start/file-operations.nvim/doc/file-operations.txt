@@ -1,0 +1,49 @@
+*file-operations.txt*	Create, rename, move, duplicate and trash files
+
+==============================================================================
+SETUP						*file-operations-setup*
+
+>lua
+    require('file-operations.config').setup({
+      is_secret = function(buf) return false end,
+    })
+<
+is_secret	Called with a buffer number. Return true to ask before lines
+		are moved to a new file, to make that file readable only by
+		you, and to keep language servers detached after a rename. By
+		default, everything is secret.
+on_secret_copy	Called with the buffer that |:DiffSaved| fills, before the
+		saved text of a secret file is read into it.
+
+==============================================================================
+COMMANDS					*file-operations-commands*
+
+Without an argument, the commands ask for one. A path is relative to the
+folder of the current file, or to the working directory where noted.
+
+:CreateNewFile [path]			*:CreateNewFile*	<leader>Fn
+:CreateNewFileInFolder [path]		*:CreateNewFileInFolder*	<leader>FN
+		Create a file. The second is relative to the working directory.
+:DuplicateFile [path]			*:DuplicateFile*	<leader>Fd
+		Copy the saved file.
+:RenameFile [path]			*:RenameFile*		<leader>Fr
+:MoveToFolderInCwd [folder]		*:MoveToFolderInCwd*	<leader>Fm
+:MoveAndRenameFile [path]		*:MoveAndRenameFile*	<leader>FM
+		Rename or move the file. The last two are relative to the
+		working directory.
+:TrashFile				*:TrashFile*		<leader>FD
+		Move the file to the trash. Needs trash-put.
+:ChmodX					*:ChmodX*		<leader>Fx
+:ShowInSystemExplorer			*:ShowInSystemExplorer*	<leader>Fe
+:DiffSaved				*:DiffSaved*		<leader>Fv
+:{range}MoveSelectionToNewFile [path]	*:MoveSelectionToNewFile*	<leader>Fs
+
+==============================================================================
+LANGUAGE SERVERS				*file-operations-lsp*
+
+Language servers can edit other files after a change, such as imports after a
+rename. You are then asked whether to save those files. Files that already had
+unsaved changes are never saved for you.
+
+==============================================================================
+ vim:tw=78:ts=8:noet:ft=help:norl:

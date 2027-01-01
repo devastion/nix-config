@@ -1,0 +1,59 @@
+{
+  "Plugin file": {
+    "prefix": "plug",
+    "description": "Load a plugin on demand",
+    "body": [
+      "local lazy = require('devastion.utils.lazy')",
+      "local util = require('devastion.utils')",
+      "",
+      "local load = lazy.load({ '$1' }, function()",
+      "\trequire('$2').setup({$3})",
+      "end)",
+      "",
+      "$0"
+    ]
+  },
+  "Autocommand": {
+    "prefix": "aucmd",
+    "description": "Autocommand with its own group",
+    "body": [
+      "vim.api.nvim_create_autocmd('${1:FileType}', {",
+      "\tgroup = util.group('${2:$TM_FILENAME_BASE}'),",
+      "\tdesc = '$3',",
+      "\tcallback = function(ev)",
+      "\t\t$0",
+      "\tend,",
+      "})"
+    ]
+  },
+  "User command": {
+    "prefix": "ucmd",
+    "description": "User command",
+    "body": [
+      "vim.api.nvim_create_user_command('$1', function(args)",
+      "\t$0",
+      "end, { desc = '$2' })"
+    ]
+  },
+  "Mapping": {
+    "prefix": "umap",
+    "description": "Leader mapping",
+    "body": [
+      "util.map('${1:n}', '<leader>$2', function()",
+      "\t$0",
+      "end, '$3')"
+    ]
+  },
+  "Language server": {
+    "prefix": "lspcfg",
+    "description": "Language server config",
+    "body": [
+      "---@type vim.lsp.Config",
+      "return {",
+      "\tcmd = { '${1:$TM_FILENAME_BASE}' },",
+      "\tfiletypes = { '$2' },",
+      "\troot_markers = { '${3:.git}' },",
+      "}"
+    ]
+  }
+}

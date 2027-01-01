@@ -1,0 +1,40 @@
+#!/usr/bin/env zsh
+
+eza-ls() {
+  emulate -L zsh -o extended_glob
+  local flags
+  local -i by_time=0 reverse=0
+  local -a options
+
+  while (($#)); do
+    case $1 in
+    --) break ;;
+    -[1aAdFghilorRtx]##)
+      flags=${1#-}
+      [[ $flags != *t* ]] || by_time=1
+      [[ $flags != *r* ]] || reverse=1
+      flags=${flags//[rt]/}
+      [[ -z $flags ]] || options+=("-$flags")
+      ;;
+    *) options+=("$1") ;;
+    esac
+    shift
+  done
+
+  if ((by_time)); then
+    options+=(--sort=modified)
+    ((reverse = ! reverse))
+  fi
+  ((! reverse)) || options+=(--reverse)
+
+  local long='(--long|-[1aAdFghilorRx]#l[1aAdFghilorRx]#)'
+  if [[ -t 1 && -n ${options[(r)$~long]} ]] && ((COLUMNS > 0)); then
+    ((COLUMNS >= 110)) || options=("${(@)options:#--octal-permissions}")
+    ((COLUMNS >= 92)) || options=("${(@)options:#--group}")
+    ((COLUMNS >= 86)) || options+=(--no-user)
+    ((COLUMNS >= 74)) || options+=(--no-permissions)
+    ((COLUMNS >= 60)) || options+=(--no-time)
+    ((COLUMNS >= 45)) || options+=(--no-git)
+  fi
+  command eza "${options[@]}" "$@"
+}

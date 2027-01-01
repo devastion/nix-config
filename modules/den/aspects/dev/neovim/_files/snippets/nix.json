@@ -1,0 +1,90 @@
+{
+  "Home Manager aspect": {
+    "prefix": "den-hm",
+    "description": "den aspect for a Home Manager program",
+    "body": [
+      "{",
+      "\t${1:shell}.${2:$TM_FILENAME_BASE}.homeManager =",
+      "\t\t{ pkgs, ... }:",
+      "\t\t{",
+      "\t\t\tprograms.${3:$TM_FILENAME_BASE} = {",
+      "\t\t\t\tenable = true;",
+      "\t\t\t\t$0",
+      "\t\t\t};",
+      "\t\t};",
+      "}"
+    ]
+  },
+  "NixOS app aspect": {
+    "prefix": "den-app",
+    "description": "den aspect for a NixOS package that keeps its config",
+    "body": [
+      "{",
+      "\tapps.${1:$TM_FILENAME_BASE} = {",
+      "\t\tpersist.home = [ \".config/${2:$TM_FILENAME_BASE}\" ];",
+      "\t\tnixos =",
+      "\t\t\t{ pkgs, ... }:",
+      "\t\t\t{",
+      "\t\t\t\tenvironment.systemPackages = [ pkgs.${3:$TM_FILENAME_BASE} ];",
+      "\t\t\t};",
+      "\t};",
+      "}"
+    ]
+  },
+  "Web service aspect": {
+    "prefix": "den-web",
+    "description": "den aspect for a service with a web app",
+    "body": [
+      "{ lib, ... }:",
+      "{",
+      "\tservices.${1:$TM_FILENAME_BASE} = {",
+      "\t\tsettings.port = lib.mkOption {",
+      "\t\t\ttype = lib.types.port;",
+      "\t\t\tdefault = ${2:8080};",
+      "\t\t\tdescription = \"Local port that ${3:$TM_FILENAME_BASE} listens on.\";",
+      "\t\t};",
+      "",
+      "\t\twebApps =",
+      "\t\t\t{ host, ... }:",
+      "\t\t\t{",
+      "\t\t\t\tname = \"${4:$TM_FILENAME_BASE}\";",
+      "\t\t\t\tinherit (host.settings.services.${5:$TM_FILENAME_BASE}) port;",
+      "\t\t\t};",
+      "",
+      "\t\tnixos =",
+      "\t\t\t{ host, ... }:",
+      "\t\t\t{",
+      "\t\t\t\tservices.${6:$TM_FILENAME_BASE} = {",
+      "\t\t\t\t\tenable = true;",
+      "\t\t\t\t\t$0",
+      "\t\t\t\t};",
+      "\t\t\t};",
+      "\t};",
+      "}"
+    ]
+  },
+  "Option": {
+    "prefix": "mkopt",
+    "description": "lib.mkOption",
+    "body": [
+      "${1:name} = lib.mkOption {",
+      "\ttype = lib.types.${2:str};",
+      "\tdefault = ${3:null};",
+      "\tdescription = \"$4\";",
+      "};"
+    ]
+  },
+  "Shell application": {
+    "prefix": "shapp",
+    "description": "pkgs.writeShellApplication",
+    "body": [
+      "pkgs.writeShellApplication {",
+      "\tname = \"$1\";",
+      "\truntimeInputs = [ ${2:pkgs.coreutils} ];",
+      "\ttext = ''",
+      "\t\t$0",
+      "\t'';",
+      "}"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+#!/usr/bin/env zsh
+
+dstop() {
+  emulate -L zsh
+  local output
+  output=$(command docker ps --quiet) || return
+  if [[ -z $output ]]; then
+    print -r -- 'No containers are running.'
+    return 0
+  fi
+  command docker stop -t 5 ${(f)output}
+}

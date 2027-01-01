@@ -1,0 +1,31 @@
+#!/usr/bin/env zsh
+
+up() {
+  emulate -L zsh
+  local argument=${1-1} target=$PWD
+  if (($# > 1)) || [[ -z $argument || $argument == -* ]]; then
+    print -ru2 -- 'Usage: up [N|NAME]'
+    return 2
+  fi
+
+  if [[ $argument == <-> ]]; then
+    local -i remaining=$((10#$argument))
+    if ((! remaining)); then
+      print -ru2 -- 'up: N must be positive'
+      return 2
+    fi
+    while ((remaining-- > 0)) && [[ $target != / ]]; do
+      target=${target:h}
+    done
+  else
+    target=${target:h}
+    while [[ $target != / && ${target:t} != "$argument" ]]; do
+      target=${target:h}
+    done
+    if [[ ${target:t} != "$argument" ]]; then
+      print -ru2 -- "up: no parent folder named $argument"
+      return 1
+    fi
+  fi
+  builtin cd -- "$target"
+}
